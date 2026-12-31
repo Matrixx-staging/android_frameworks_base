@@ -3172,15 +3172,10 @@ class AppWidgetServiceImpl extends IAppWidgetService.Stub implements WidgetBacku
         long memoryUsage =
                 (targetSdk > 37) ? totalMemoryUsage : bitmapCacheMemoryUsage;
         if (memoryUsage > mMaxWidgetBitmapMemory) {
-            if (isExemptLauncher) {
-                Slog.i(TAG, "Bypassing memory usage limit for whitelisted launcher (used: "
-                        + memoryUsage + ", max: " + mMaxWidgetBitmapMemory + ")");
-            } else {
-                widget.views = null;
-                throw new IllegalArgumentException("RemoteViews for widget update exceeds"
-                        + " maximum bitmap memory usage (used: " + memoryUsage
-                        + ", max: " + mMaxWidgetBitmapMemory + ")");
-            }
+            widget.views = null;
+            throw new IllegalArgumentException("RemoteViews for widget update exceeds"
+                    + " maximum bitmap memory usage (used: " + memoryUsage
+                    + ", max: " + mMaxWidgetBitmapMemory + ")");
         } else if (targetSdk <= 37 && totalMemoryUsage > mMaxWidgetBitmapMemory) {
             Slog.w(TAG, "RemoteViews for widget update exceeds maximum Bitmap and Icon "
                     + "memory usage (used: " + totalMemoryUsage + ", max: "
