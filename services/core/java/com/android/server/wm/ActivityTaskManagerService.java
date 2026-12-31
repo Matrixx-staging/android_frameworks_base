@@ -281,7 +281,6 @@ import com.android.internal.util.FastPrintWriter;
 import com.android.internal.util.FrameworkStatsLog;
 import com.android.internal.util.matrixx.cutout.CutoutFullscreenController;
 import com.android.internal.util.function.pooled.PooledLambda;
-import com.android.internal.util.matrixx.PixelPropsUtils;
 import com.android.server.LocalManagerRegistry;
 import com.android.server.LocalServices;
 import com.android.server.LockGuard;
@@ -2228,7 +2227,7 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
 
     @Override
     public void setFocusedTask(int taskId) {
-        if (!LauncherPermissionUtils.shouldBypassTaskPermission(Binder.getCallingUid())) {
+        if (!com.android.internal.util.matrixx.PixelPropsUtils.shouldBypassTaskPermission(Binder.getCallingUid())) {
             enforceTaskPermission("setFocusedTask()");
         }
 
@@ -2778,7 +2777,7 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
 
     @Override
     public List<RootTaskInfo> getAllRootTaskInfos() {
-        if (!PuxelPropsUtils.shouldBypassTaskPermission(Binder.getCallingUid())) {
+        if (!com.android.internal.util.matrixx.PixelPropsUtils.shouldBypassTaskPermission(Binder.getCallingUid())) {
             enforceTaskPermission("getAllRootTaskInfos()");
         }
 

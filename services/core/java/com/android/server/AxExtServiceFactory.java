@@ -67,11 +67,6 @@ public class AxExtServiceFactory {
 
     @SuppressWarnings("unchecked")
     public static <T> T getOrCreate(IAxExtServiceFactory.ExtType type) {
-        throw new IllegalArgumentException("Unknown ExtType: " + type);
-    }
-
-    public static void systemReady() {
-        GameSpaceService.systemReady();
         Object instance;
         switch (type) {
             case AX_SPOOF_MANAGER:
@@ -93,8 +88,9 @@ public class AxExtServiceFactory {
     }
 
     public static void systemReady() {
+        GameSpaceService.systemReady();
         getSpoofManager().systemReady();
-}
+    }
     
     public static void onLateSystemReady() {
     }    
