@@ -114,7 +114,6 @@ public final class CertProcessorService extends IKeystoreCertificatePostProcesso
         }
     }
 
-    @Override
     public KeyMaterial generateSoftwareAttestation(
             KeyParameter[] params, int securityLevel, int callerUid) {
         String[] packages = packagesForUid(callerUid);
