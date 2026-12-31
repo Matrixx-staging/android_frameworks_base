@@ -16,6 +16,7 @@
 
 package com.android.server.wm;
 
+import com.android.internal.util.matrixx.PixelPropsUtils;
 import static android.Manifest.permission.BIND_VOICE_INTERACTION;
 import static android.Manifest.permission.CHANGE_CONFIGURATION;
 import static android.Manifest.permission.CONTROL_KEYGUARD;
