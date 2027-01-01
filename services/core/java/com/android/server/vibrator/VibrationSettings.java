@@ -203,7 +203,8 @@ final class VibrationSettings {
     private boolean mOnWirelessCharger;
 
     VibrationSettings(Context context, Handler handler, VibrationConfig config) {
-        this(context, handler, config, createEffectsFromResource(context.getResources()));
+        this(context, handler, config, createEffectsFromResource(context.getResources(),
+                config.getDefaultVibrationAmplitude()));
     }
 
     @VisibleForTesting
@@ -785,7 +786,8 @@ final class VibrationSettings {
                 UserHandle.USER_ALL);
     }
 
-    private static SparseArray<VibrationEffect> createEffectsFromResource(Resources resources) {
+    private static SparseArray<VibrationEffect> createEffectsFromResource(Resources resources,
+            int defaultAmplitude) {
         VibrationEffect clickEffect = createEffectFromResource(resources,
                 com.android.internal.R.array.config_virtualKeyVibePattern);
         VibrationEffect doubleClickEffect = createEffectFromResource(resources,
@@ -804,6 +806,15 @@ final class VibrationSettings {
         effects.put(VibrationEffect.EFFECT_HEAVY_CLICK, heavyClickEffect);
         effects.put(VibrationEffect.EFFECT_TEXTURE_TICK, textureTickEffect != null
                 ? textureTickEffect : VibrationEffect.get(VibrationEffect.EFFECT_TICK, false));
+
+        // The device adapter inserts these after the vibration was resolved and scaled, so they
+        // must not use the default amplitude placeholder.
+        for (int i = 0; i < effects.size(); i++) {
+            VibrationEffect effect = effects.valueAt(i);
+            if (effect != null) {
+                effects.setValueAt(i, effect.resolve(defaultAmplitude));
+            }
+        }
 
         return effects;
     }
