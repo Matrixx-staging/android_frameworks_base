@@ -18,12 +18,17 @@ package com.android.systemui.keyguard.ui.view
 
 import android.companion.virtualdevice.flags.Flags
 import android.content.Context
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.drawable.AnimatedStateListDrawable
 import android.graphics.drawable.AnimatedVectorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
 import android.os.UserHandle
 import android.provider.Settings
 import android.util.AttributeSet
 import android.util.StateSet
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewConfiguration
@@ -70,6 +75,7 @@ constructor(
     var accessibilityHintType: AccessibilityHintType = AccessibilityHintType.NONE
 
     private var animatedIconDrawable: AnimatedStateListDrawable = AnimatedStateListDrawable()
+    private var iconAssetsSeq = resources.configuration.assetsSeq
 
     private final val UDFPS_ICON: String =
             "system:" + Settings.System.UDFPS_ICON
@@ -95,16 +101,35 @@ constructor(
     }
 
     override fun onTuningChanged(key: String?, value: String?) {
-        when (key) {
-            UDFPS_ICON -> {
-                iconView.setImageDrawable(null)
-                animatedIconDrawable = AnimatedStateListDrawable()
-                setupIconStates()
-                setupIconTransitions()
-                iconView.setImageDrawable(animatedIconDrawable) 
-            }
-            else -> return
+        if (key == UDFPS_ICON) {
+            reloadIconStates()
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        reloadIconStatesIfAssetsChanged()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        reloadIconStatesIfAssetsChanged()
+    }
+
+    private fun reloadIconStatesIfAssetsChanged() {
+        val assetsSeq = resources.configuration.assetsSeq
+        if (assetsSeq != iconAssetsSeq) {
+            iconAssetsSeq = assetsSeq
+            reloadIconStates()
+        }
+    }
+
+    private fun reloadIconStates() {
+        iconView.setImageDrawable(null)
+        animatedIconDrawable = AnimatedStateListDrawable()
+        setupIconStates()
+        setupIconTransitions()
+        iconView.setImageDrawable(animatedIconDrawable)
     }
 
     private fun setupAccessibilityDelegate() {
@@ -142,10 +167,6 @@ constructor(
      * - Drawable properties can be updated using ImageView properties like imageTintList.
      */
     private fun setupIconStates() {
-        val customUdfpsIcon = packageInstalled && (Settings.System.getIntForUser(
-            mContext.contentResolver, Settings.System.UDFPS_ICON, 0, UserHandle.USER_CURRENT
-        ) != 0)
-
         // Lockscreen States
         // LOCK
         animatedIconDrawable.addState(
@@ -160,20 +181,11 @@ constructor(
             R.id.unlocked,
         )
         // FINGERPRINT
-        if (customUdfpsIcon) {
-            fingerprintDrawable.setBounds(0, 0, bgView.width, bgView.height)
-            animatedIconDrawable.addState(
-                getIconState(IconType.FINGERPRINT, false),
-                fingerprintDrawable,
-                R.id.locked_fp
-            )
-        } else {
-            animatedIconDrawable.addState(
-                getIconState(IconType.FINGERPRINT, false),
-                context.getDrawable(R.drawable.ic_fingerprint)!!,
-                R.id.locked_fp
-            )
-        }
+        animatedIconDrawable.addState(
+            getIconState(IconType.FINGERPRINT, false),
+            lockscreenFingerprintDrawable(),
+            R.id.locked_fp,
+        )
 
         // AOD states
         // LOCK
@@ -205,6 +217,36 @@ constructor(
             context.getDrawable(R.color.transparent)!!,
             R.id.no_icon,
         )
+    }
+
+    private fun lockscreenFingerprintDrawable(): Drawable {
+        // Prefer nodpi artwork when supplied and keep the stock alias unresolved to detect it.
+        val iconValue = TypedValue()
+        resources.getValueForDensity(
+            R.drawable.udfps_icon, TypedValue.DENSITY_NONE, iconValue, false /* resolveRefs */
+        )
+        if (iconValue.type != TypedValue.TYPE_REFERENCE ||
+            iconValue.data != R.drawable.ic_fingerprint
+        ) {
+            val icon = resources.getDrawableForDensity(
+                R.drawable.udfps_icon, TypedValue.DENSITY_NONE, context.theme
+            )
+            if (icon != null) {
+                // Keep the colors supplied by the theme overlay.
+                return object : DrawableWrapper(icon) {
+                    override fun setTintList(tint: ColorStateList?) = Unit
+                }
+            }
+        }
+
+        val customUdfpsIcon = packageInstalled && Settings.System.getIntForUser(
+            mContext.contentResolver, Settings.System.UDFPS_ICON, 0, UserHandle.USER_CURRENT
+        ) != 0
+        if (customUdfpsIcon) {
+            fingerprintDrawable.setBounds(0, 0, bgView.width, bgView.height)
+            return fingerprintDrawable
+        }
+        return context.getDrawable(R.drawable.ic_fingerprint)!!
     }
 
     private fun setupIconTransitions() {
