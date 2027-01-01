@@ -178,7 +178,7 @@ internal fun Modifier.islandBlur(
     alpha: Float = LocalBlurAlpha.current,
     highlightWidth: Dp = IslandHighlightWidth,
 ): Modifier {
-    // MatrixxRevived: our ax_blur has no alpha or rim highlight yet, so fade the frost colours
+    // Matrixx: our ax_blur has no alpha or rim highlight yet, so fade the frost colours
     // here and draw the rim as a border.
     val a = alpha.coerceIn(0f, 1f)
     val frost = tint ?: AxBlurSurfaceDefaults.tintColor()

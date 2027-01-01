@@ -94,7 +94,7 @@ constructor(
             openSession()
         }
         userTracker.addCallback(userCallback, bgExecutor)
-        // MatrixxRevived: Pixel "Now Playing" (ambient music) isn't available here.
+        // Matrixx: Pixel "Now Playing" (ambient music) isn't available here.
     }
 
     fun stopListening() {
